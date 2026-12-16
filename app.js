@@ -188,6 +188,7 @@ function paintProfile(handle, data){
       L('اللينك ده مقفول دلوقتي. صاحبه مش بيستقبل رسايل.','This link is closed right now. Its owner is not receiving messages.') + '</div>';
   } else {
     body = '<div class="card form-card">' +
+      (p.signed_senders ? '<div class="notice">' + L('الصفحة دي بتورّي صاحبها مين بعت. عشان تبعت، لازم تكون داخل بحسابك، واسمك هيتعرض له.', 'This page shows its owner who wrote. To send, you have to be signed in, and your name is shown to them.') + '</div>' : '') +
       '<label style="display:block;font-size:13px;color:var(--muted);margin-bottom:8px">' + L('اكتب همستك لـ ' + esc(p.display), 'Write your whisper to ' + esc(p.display)) + '</label>' +
       '<textarea class="input" id="msgBody" maxlength="280" placeholder="' + L('اكتب اللي مش قادر تقوله لحد…','Write what you cannot say out loud…') + '"></textarea>' +
       '<div class="row" style="margin-top:10px">' +
@@ -213,9 +214,15 @@ function wireSend(p){
     var v = ta.value.trim();
     if(v.length < 2){ toast(L('اكتب حاجة الأول','Write something first')); return; }
     btn.disabled = true;
-    api('send_message', {p_handle:p.handle, p_body:v, p_sender:snd.get()}).then(function(r){
+    api('send_message', {p_handle:p.handle, p_body:v, p_sender:snd.get(), p_token:tok.get()}).then(function(r){
       btn.disabled = false;
       if(r.sender) snd.set(r.sender);
+      if(r.error === 'signin'){
+        hint.innerHTML = L('محتاج تدخل بحسابك الأول. <a href="join?next=/u/' + p.handle + '" data-link>ادخل أو اعمل حساب</a>',
+                           'You need to sign in first. <a href="join?next=/u/' + p.handle + '" data-link>Sign in or sign up</a>');
+        return;
+      }
+      if(r.error === 'self'){ toast(L('دي صفحتك انت.','This is your own page.')); return; }
       if(r.ok){
         q('#profileView').innerHTML = '<div class="done view"><div class="glyph">همسة</div>' +
           '<h2>' + L('وصلت.','Sent.') + '</h2>' +
@@ -250,6 +257,8 @@ function errMsg(code){
     display: L('اكتب اسم يظهر.','Add a display name.'),
     password: L('كلمة السر ٨ حروف على الأقل.','Password needs at least 8 characters.'),
     nope: L('الاسم أو كلمة السر غلط.','Wrong handle or password.'),
+    signin: L('الصفحة دي بتطلب تسجيل دخول قبل الإرسال.','This page asks you to sign in before sending.'),
+    self: L('مش هتبعت لنفسك.','You cannot write to yourself.'),
     auth: L('الجلسة خلصت. ادخل تاني.','Session ended. Sign in again.'),
     bio: L('النبذة أطول من ١٤٠ حرف.','Bio is over 140 characters.')
   };
@@ -290,7 +299,7 @@ function paintMe(data){
   q('#linkToggle').onclick = function(){
     var el = this, on = el.getAttribute('aria-checked') === 'true';
     el.setAttribute('aria-checked', on ? 'false' : 'true');
-    api('save_profile', {p_token:tok.get(), p_display:p.display, p_bio:p.bio, p_link_on:!on}).then(function(r){
+    api('save_profile', {p_token:tok.get(), p_display:p.display, p_bio:p.bio, p_link_on:!on, p_signed:p.signed_senders}).then(function(r){
       if(r.ok){ p.link_on = !on; toast(!on ? L('اللينك مفتوح','Link is open') : L('اللينك مقفول','Link is closed')); paintMe(data); }
       else toast(errMsg(r.error));
     });
@@ -322,6 +331,7 @@ function paintInbox(data){
     box.innerHTML = msgs.map(function(m){
       var unread = m.status === 'new';
       return '<article class="msg' + (unread?' unread':'') + '" data-id="' + m.id + '">' +
+        (m.from ? '<div class="msg-from">' + L('من ', 'from ') + '<a href="u/' + esc(m.from.handle) + '" data-link>@' + esc(m.from.handle) + '</a> · ' + esc(m.from.display) + '</div>' : '') +
         '<p class="msg-body">' + esc(m.body) + '</p>' +
         '<div class="msg-foot"><span class="msg-time">' + timeAgo(m.at) + '</span>' +
         '<div class="msg-actions">' +
@@ -400,6 +410,8 @@ function paintProfileTab(data){
       '<input class="input" id="pfDisplay" maxlength="40" value="' + esc(p.display) + '"></div>' +
     '<div class="field"><label>' + L('نبذة قصيرة (اختياري)','Short bio (optional)') + '</label>' +
       '<textarea class="input" id="pfBio" maxlength="140" style="min-height:88px" placeholder="' + L('سطر عنك، لو حابب.','A line about you, if you like.') + '">' + esc(p.bio) + '</textarea></div>' +
+    '<div class="switch"><div><p>' + L('اسم المرسل يظهر','Show who sent') + '</p><small>' + L('مفتوح: اللي بيبعت لازم يدخل بحسابه وانت تشوف اسمه. مقفول: أي حد يبعت من غير حساب وانت متعرفش مين هو.','On: senders must sign in and you see their name. Off: anyone sends without an account and you never learn who they are.') + '</small></div>' +
+      '<button class="toggle" id="signedToggle" role="switch" aria-checked="' + (p.signed_senders ? 'true':'false') + '" aria-label="' + L('اسم المرسل يظهر','Show who sent') + '"></button></div>' +
     '<button class="btn primary" id="pfSave" style="width:100%">' + L('احفظ','Save') + '</button>' +
     '<div class="hint" id="pfMsg" style="text-align:center;margin-top:10px"></div>' +
   '</div>' +
@@ -410,9 +422,17 @@ function paintProfileTab(data){
   '</div>';
   q('#pfSave').onclick = function(){
     var d = q('#pfDisplay').value.trim(), b = q('#pfBio').value.trim();
-    api('save_profile', {p_token:tok.get(), p_display:d, p_bio:b, p_link_on:p.link_on}).then(function(r){
+    api('save_profile', {p_token:tok.get(), p_display:d, p_bio:b, p_link_on:p.link_on, p_signed:p.signed_senders}).then(function(r){
       if(r.ok){ p.display = r.profile.display; p.bio = r.profile.bio; toast(L('اتحفظ','Saved')); }
       else toast(errMsg(r.error));
+    });
+  };
+  q('#signedToggle').onclick = function(){
+    var el = this, on = el.getAttribute('aria-checked') === 'true';
+    el.setAttribute('aria-checked', on ? 'false' : 'true');
+    api('save_profile', {p_token:tok.get(), p_display:p.display, p_bio:p.bio, p_link_on:p.link_on, p_signed:!on}).then(function(r){
+      if(r.ok){ p.signed_senders = !on; toast(!on ? L('المرسل هيظهر باسمه','Senders will be named') : L('المرسل مجهول','Senders are anonymous')); }
+      else { el.setAttribute('aria-checked', on ? 'true' : 'false'); toast(errMsg(r.error)); }
     });
   };
   q('#logoutBtn').onclick = function(){
@@ -508,7 +528,13 @@ function wireAuth(){
       : api('signup', {p_handle:d.handle, p_display:d.display, p_email:d.email, p_password:d.password});
     call.then(function(r){
       btn.disabled = false;
-      if(r.ok){ tok.set(r.token); toast(isLogin ? L('أهلاً بيك','Welcome back') : L('الحساب جاهز','Account ready')); go('/me'); return; }
+      if(r.ok){
+        tok.set(r.token);
+        toast(isLogin ? L('أهلاً بيك','Welcome back') : L('الحساب جاهز','Account ready'));
+        var nx = new URLSearchParams(location.search).get('next');
+        go(nx && nx.indexOf('/') === 0 ? nx : '/me');
+        return;
+      }
       err.textContent = errMsg(r.error); err.hidden = false;
     }).catch(function(e2){
       btn.disabled = false; err.textContent = L('حصلت مشكلة، جرّب تاني','Something went wrong, try again'); err.hidden = false;
