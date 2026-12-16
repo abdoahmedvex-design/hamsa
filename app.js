@@ -188,7 +188,6 @@ function paintProfile(handle, data){
       L('اللينك ده مقفول دلوقتي. صاحبه مش بيستقبل رسايل.','This link is closed right now. Its owner is not receiving messages.') + '</div>';
   } else {
     body = '<div class="card form-card">' +
-      (p.signed_senders ? '<div class="notice">' + L('الصفحة دي بتورّي صاحبها مين بعت. عشان تبعت، لازم تكون داخل بحسابك، واسمك هيتعرض له.', 'This page shows its owner who wrote. To send, you have to be signed in, and your name is shown to them.') + '</div>' : '') +
       '<label style="display:block;font-size:13px;color:var(--muted);margin-bottom:8px">' + L('اكتب همستك لـ ' + esc(p.display), 'Write your whisper to ' + esc(p.display)) + '</label>' +
       '<textarea class="input" id="msgBody" maxlength="280" placeholder="' + L('اكتب اللي مش قادر تقوله لحد…','Write what you cannot say out loud…') + '"></textarea>' +
       '<div class="row" style="margin-top:10px">' +
