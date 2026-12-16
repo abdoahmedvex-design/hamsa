@@ -11,9 +11,11 @@
 <meta property="og:type" content="website">
 <script>
 (function(){
-  var p = location.pathname, base = "/";
-  var m = p.match(/^(.*?)\/(u\/[^\/]+|join|me|about)(\/|$)/);
+  var p = location.pathname, base;
+  var m = p.match(/^(.*?)\/(u\/[^\/]+|join|me|about)\/?$/);
   if (m) { base = m[1] + "/"; }
+  else if (p.charAt(p.length - 1) === "/") { base = p; }
+  else { base = p.replace(/[^\/]*$/, ""); }
   document.write('<base href="' + base + '">');
 })();
 </script>
