@@ -191,9 +191,7 @@ function paintProfile(handle, data){
       '<label style="display:block;font-size:13px;color:var(--muted);margin-bottom:8px">' + L('اكتب همستك لـ ' + esc(p.display), 'Write your whisper to ' + esc(p.display)) + '</label>' +
       '<textarea class="input" id="msgBody" maxlength="280" placeholder="' + L('اكتب اللي مش قادر تقوله لحد…','Write what you cannot say out loud…') + '"></textarea>' +
       '<div class="row" style="margin-top:10px">' +
-        '<div class="hint" id="msgHint">' + (p.signed_senders
-          ? L('هتبعت من حسابك، و' + esc(p.display) + ' هيشوف اسمك.', 'You send from your account, and ' + esc(p.display) + ' sees your name.')
-          : L('من غير اسم. ' + esc(p.display) + ' مش هيعرف مين أنت.', 'No name. ' + esc(p.display) + ' will never know it was you.')) + '</div>' +
+        '<div class="hint" id="msgHint">' + (p.signed_senders ? '' : L('من غير اسم. ' + esc(p.display) + ' مش هيعرف مين أنت.', 'No name. ' + esc(p.display) + ' will never know it was you.')) + '</div>' +
         '<div class="counter" id="msgCount">٠ / ٢٨٠</div>' +
       '</div>' +
       '<button class="btn primary" id="sendBtn" style="width:100%;margin-top:14px">' + L('ابعت الهمسة','Send the whisper') + '</button>' +

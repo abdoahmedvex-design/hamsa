@@ -150,6 +150,7 @@ p.sub{color:var(--muted);margin:0 0 22px;font-size:14.5px}
 textarea.input{resize:vertical;min-height:132px;line-height:1.8;font-size:17px}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
 .hint a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(201,169,106,.4)}
+.hint:empty{display:none}
 .hint.warn{color:var(--danger)}
 .notice{border:1px solid rgba(201,169,106,.35);background:rgba(201,169,106,.08);border-radius:var(--r-sm);padding:11px 13px;font-size:13px;line-height:1.7;color:var(--ink-soft);margin-bottom:14px}
 .msg-from{font-size:12.5px;color:var(--muted);margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
