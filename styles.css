@@ -154,10 +154,10 @@ textarea.input{resize:vertical;min-height:132px;line-height:1.8;font-size:17px}
 .counter.over{color:var(--danger)}
 
 /* handle prefix */
-.handle-wrap{display:flex;align-items:center;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:var(--r-sm);padding-inline-start:12px}
+.handle-wrap{display:flex;align-items:center;gap:0;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:var(--r-sm);padding:0;overflow:hidden;direction:ltr}
 .handle-wrap:focus-within{border-color:rgba(201,169,106,.5)}
-.handle-wrap .at{color:var(--muted);font-size:15px;direction:ltr}
-.handle-wrap input{border:0;background:none;flex:1;padding:12px 8px;color:var(--ink);font-family:var(--font-ui);font-size:16px;outline:none;direction:ltr;text-align:start}
+.handle-wrap .at{flex:0 0 auto;color:var(--muted);font-size:15px;direction:ltr;padding:0 0 0 12px;line-height:1}
+.handle-wrap input{border:0;background:none;flex:1 1 0;min-width:0;width:100%;padding:12px 8px 12px 4px;color:var(--ink);font-family:var(--font-ui);font-size:16px;outline:none;direction:ltr;text-align:left}
 
 /* profile */
 .profile-head{display:flex;gap:16px;align-items:center;margin-bottom:18px}
