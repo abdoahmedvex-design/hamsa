@@ -129,7 +129,7 @@ function step(ar, en, title, body){
 
 function viewJoin(mode){
   var signup = mode !== 'login';
-  return '<section class="view">' +
+  return '<section class="view"><div class="form-col">' +
     '<h2 class="title">' + (signup ? L('اعمل حسابك','Create your account') : L('ادخل على حسابك','Sign in')) + '</h2>' +
     '<p class="sub">' + (signup ? L('دقيقة واحدة. بعدها يطلعلك لينك صفحتك.','One minute. Then you get your page link.') : L('بالإيميل أو باسم المستخدم.','With your email or your handle.')) + '</p>' +
     '<div class="card">' +
@@ -159,7 +159,7 @@ function viewJoin(mode){
                 : L('مفيش حساب؟ <a href="join" data-link>اعمل واحد</a>','No account? <a href="join" data-link>Make one</a>')) +
       '</p>' +
     '</div>' +
-  '</section>';
+  '</div></section>';
 }
 window.__hamsa_part1 = true;
 
@@ -187,7 +187,7 @@ function paintProfile(handle, data){
     body = '<div class="card" style="text-align:center;color:var(--muted);font-size:14.5px;padding:34px 22px">' +
       L('اللينك ده مقفول دلوقتي. صاحبه مش بيستقبل رسايل.','This link is closed right now. Its owner is not receiving messages.') + '</div>';
   } else {
-    body = '<div class="card" style="margin-top:14px">' +
+    body = '<div class="card form-card">' +
       '<label style="display:block;font-size:13px;color:var(--muted);margin-bottom:8px">' + L('اكتب همستك لـ ' + esc(p.display), 'Write your whisper to ' + esc(p.display)) + '</label>' +
       '<textarea class="input" id="msgBody" maxlength="280" placeholder="' + L('اكتب اللي مش قادر تقوله لحد…','Write what you cannot say out loud…') + '"></textarea>' +
       '<div class="row" style="margin-top:10px">' +
@@ -395,7 +395,7 @@ function confirmDialog(title, body, okLabel, onOk){
 function paintProfileTab(data){
   var p = data.profile;
   var box = q('#tabBody');
-  box.innerHTML = '<div class="card">' +
+  box.innerHTML = '<div class="card form-card">' +
     '<div class="field"><label>' + L('الاسم اللي هيظهر','Display name') + '</label>' +
       '<input class="input" id="pfDisplay" maxlength="40" value="' + esc(p.display) + '"></div>' +
     '<div class="field"><label>' + L('نبذة قصيرة (اختياري)','Short bio (optional)') + '</label>' +
