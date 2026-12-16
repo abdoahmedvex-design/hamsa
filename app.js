@@ -6,6 +6,17 @@ var q = function(s, r){ return (r||document).querySelector(s); };
 var lang = localStorage.getItem('hamsa.lang') || 'ar';
 var L = function(a,b){ return lang === 'ar' ? a : b; };
 
+var BASE = (function(){
+  try { return new URL('.', document.baseURI).pathname; } catch(e){ return '/'; }
+})();
+function norm(p){
+  if(!p) p = '/';
+  if(p.charAt(0) !== '/') p = '/' + p;
+  p = p.replace(/\/\.$/, '/').replace(/\/{2,}/g, '/');
+  if(p.length > 1) p = p.replace(/\/+$/, '');
+  return p || '/';
+}
+function href(p){ return BASE.replace(/\/$/, '') + norm(p); }
 var tok = {
   get: function(){ return localStorage.getItem('hamsa.token'); },
   set: function(v){ v ? localStorage.setItem('hamsa.token', v) : localStorage.removeItem('hamsa.token'); }
@@ -36,7 +47,8 @@ function toast(msg){
   clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('show'); }, 3200);
 }
 function go(path, replace){
-  if(replace) history.replaceState({}, '', path); else history.pushState({}, '', path);
+  var u = href(path);
+  if(replace) history.replaceState({}, '', u); else history.pushState({}, '', u);
   render(); window.scrollTo({top:0, behavior:'instant'});
 }
 function avatar(handle, display){
@@ -101,7 +113,7 @@ function viewHome(){
     '<h1>' + L('رسالة من حد <span class="hl">متعرفهوش</span>، على لينك باسمك.','A message from <span class="hl">someone you don\'t know</span>, on a link with your name.') + '</h1>' +
     '<p class="lead">' + L('اعمل حسابك، ويطلعلك لينك. أي حد معاه اللينك يفتح صفحتك ويبعتلك رسالة من غير اسم — وأنت تقراها ومتعرفش مين بعتها.','Make an account and you get a link. Anyone with it can open your page and send you a message with no name. You read it, and never learn who sent it.') + '</p>' +
     '<div class="cta-row">' +
-      '<a class="btn primary" href="/join" data-link>' + L('اعمل حسابك','Create your account') + '</a>' +
+      '<a class="btn primary" href="join" data-link>' + L('اعمل حسابك','Create your account') + '</a>' +
       '<button class="btn ghost" id="openSend">' + L('عندي لينك','I have a link') + '</button>' +
     '</div>' +
     '<div class="steps">' +
@@ -143,8 +155,8 @@ function viewJoin(mode){
         '<button class="btn primary" type="submit" style="width:100%;margin-top:6px">' + (signup ? L('اعمل الحساب','Create account') : L('ادخل','Sign in')) + '</button>' +
       '</form>' +
       '<p class="hint" style="text-align:center;margin:16px 0 0">' +
-        (signup ? L('عندك حساب؟ <a href="/join?login" data-link>ادخل من هنا</a>','Have an account? <a href="/join?login" data-link>Sign in</a>')
-                : L('مفيش حساب؟ <a href="/join" data-link>اعمل واحد</a>','No account? <a href="/join" data-link>Make one</a>')) +
+        (signup ? L('عندك حساب؟ <a href="join?login" data-link>ادخل من هنا</a>','Have an account? <a href="join?login" data-link>Sign in</a>')
+                : L('مفيش حساب؟ <a href="join" data-link>اعمل واحد</a>','No account? <a href="join" data-link>Make one</a>')) +
       '</p>' +
     '</div>' +
   '</section>';
@@ -208,7 +220,7 @@ function wireSend(p){
         q('#profileView').innerHTML = '<div class="done view"><div class="glyph">همسة</div>' +
           '<h2>' + L('وصلت.','Sent.') + '</h2>' +
           '<p>' + L('همستك بقت عند ' + esc(p.display) + '. ومش هيعرف مين أنت.','Your whisper is with ' + esc(p.display) + '. They will never know it was you.') + '</p>' +
-          '<a class="btn ghost" href="/join" data-link>' + L('اعمل حسابك كمان','Make your own account') + '</a></div>';
+          '<a class="btn ghost" href="join" data-link>' + L('اعمل حسابك كمان','Make your own account') + '</a></div>';
         return;
       }
       toast(errMsg(r.error));
@@ -247,7 +259,7 @@ function errMsg(code){
 function viewMe(){
   return '<section class="view" id="meView"><div class="skeleton" style="height:180px"></div></section>';
 }
-function linkFor(handle){ return location.origin + '/u/' + handle; }
+function linkFor(handle){ return location.origin + href('/u/' + handle); }
 
 function paintMe(data){
   var host = document.getElementById('meView');
@@ -513,7 +525,9 @@ function authFail(){
 function render(){
   setChrome();
   closeModal();
-  var path = location.pathname.replace(/\/+$/, '') || '/';
+  var path = location.pathname;
+  if(BASE !== '/' && path.indexOf(BASE) === 0) path = path.slice(BASE.length - 1);
+  path = norm(path);
   if(path === '/'){
     app.innerHTML = viewHome(); wireHome(); document.title = 'همسة — رسالة من حد متعرفهوش';
   } else if(path === '/join'){
@@ -536,7 +550,7 @@ function render(){
   } else if(path === '/about'){
     app.innerHTML = viewAbout(); document.title = L('الحدود — همسة','Limits — Hamsa');
   } else {
-    app.innerHTML = '<div class="empty"><div class="glyph">؟</div><h3>' + L('الصفحة مش موجودة','Page not found') + '</h3><p><a href="/" data-link>' + L('ارجع للرئيسية','Back home') + '</a></p></div>';
+    app.innerHTML = '<div class="empty"><div class="glyph">؟</div><h3>' + L('الصفحة مش موجودة','Page not found') + '</h3><p><a href="./" data-link>' + L('ارجع للرئيسية','Back home') + '</a></p></div>';
   }
 }
 
