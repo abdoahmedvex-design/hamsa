@@ -226,7 +226,10 @@ function wireSend(p){
       }
       if(r.error === 'self'){ toast(L('دي صفحتك انت.','This is your own page.')); return; }
       if(r.ok){
-        ta.value = ''; upd(); ta.focus();
+        q('#profileView').innerHTML = '<div class="done view"><div class="glyph">همسة</div>' +
+          '<h2>' + L('وصلت.','Sent.') + '</h2>' +
+          '<p>' + L('همستك بقت عند ' + esc(p.display) + '. ومش هيعرف مين أنت.','Your whisper is with ' + esc(p.display) + '. They will never know it was you.') + '</p>' +
+          '<a class="btn ghost" href="join" data-link>' + L('اعمل حسابك كمان','Make your own account') + '</a></div>';
         return;
       }
       toast(errMsg(r.error));
